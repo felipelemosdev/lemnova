@@ -6,11 +6,11 @@
 
 :root {
    
-    --color-navy: #000000;
+    --color-navy: #021020;
     --color-navy-2: #1a1a1a;
 
-    --color-gold: #ffffff;
-    --color-gold-dark: #cccccc;
+    --color-gold: #d4af37;
+    --color-gold-dark: #ad8820;
 
     /* Base */
     --color-white: #ffffff;
@@ -29,7 +29,7 @@
     --shadow-soft: 0 16px 40px rgba(0,0,0,0.18);
 
     --radius: 10px;
-    --sidebar-width: 200px;
+    --sidebar-width: clamp(168px, 15vw, 220px);
 }
 
 button,

@@ -15,9 +15,7 @@
     .task-reply-modal .modal-actions,
     nav,
     footer {
-        display: flex;
-    justify-content: flex-end;
-    padding: 5px;
+        display: none !important;
     }
 
     .system-view {

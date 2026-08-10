@@ -59,6 +59,8 @@ import {
     showFinanceTab,
     handleReceivablesTableClick,
     handlePayablesTableClick,
+    renderReceivables,
+    renderPayables,
     printReceivablesReport,
     printPayablesReport,
     printCashflowReport
@@ -267,8 +269,14 @@ function bindEvents() {
     if (elements.financeReceivablesTableBody) {
         elements.financeReceivablesTableBody.addEventListener("click", handleReceivablesTableClick);
     }
+    if (elements.financeReceivablesMonthFilter) {
+        elements.financeReceivablesMonthFilter.addEventListener("change", renderReceivables);
+    }
     if (elements.financePayablesTableBody) {
         elements.financePayablesTableBody.addEventListener("click", handlePayablesTableClick);
+    }
+    if (elements.financePayablesMonthFilter) {
+        elements.financePayablesMonthFilter.addEventListener("change", renderPayables);
     }
     if (elements.printReceivablesReportButton) {
         elements.printReceivablesReportButton.addEventListener("click", printReceivablesReport);

@@ -159,10 +159,12 @@ export function cacheElements() {
     elements.financeReceivablesTableBody = document.getElementById("financeReceivablesTableBody");
     elements.financeReceivablesEmptyState = document.getElementById("financeReceivablesEmptyState");
     elements.receivablesSummary = document.getElementById("receivablesSummary");
+    elements.financeReceivablesMonthFilter = document.getElementById("financeReceivablesMonthFilter");
     elements.printReceivablesReportButton = document.getElementById("printReceivablesReportButton");
     elements.financePayablesTableBody = document.getElementById("financePayablesTableBody");
     elements.financePayablesEmptyState = document.getElementById("financePayablesEmptyState");
     elements.payablesSummary = document.getElementById("payablesSummary");
+    elements.financePayablesMonthFilter = document.getElementById("financePayablesMonthFilter");
     elements.printPayablesReportButton = document.getElementById("printPayablesReportButton");
     elements.financeCashflowTableBody = document.getElementById("financeCashflowTableBody");
     elements.financeCashflowEmptyState = document.getElementById("financeCashflowEmptyState");

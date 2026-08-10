@@ -444,10 +444,36 @@ function daysOverdueLabel(dateISO) {
     return `<span class="task-pill medium">${days} dia(s)</span>`;
 }
 
+// Popula o filtro de mês de Contas a Receber/Pagar: sempre inclui o mês vigente (mesmo sem
+// lançamento nele) + todos os meses com conta pendente, do mais antigo pro mais novo, e uma
+// opção "Todos os meses" pra ver até o último lançamento futuro de uma vez. Na primeira
+// carga, seleciona o mês vigente automaticamente; depois disso preserva a escolha do usuário.
+function populatePendingMonthFilter(selectEl, entries) {
+    if (!selectEl) return "all";
+
+    const currentMonth = todayISO().slice(0, 7);
+    const previousValue = selectEl.value;
+    const monthKeys = [...new Set([currentMonth, ...entries.map((entry) => getFinanceMonthKey(entry.date)).filter(Boolean)])]
+        .sort((a, b) => a.localeCompare(b));
+
+    const options = ['<option value="all">Todos os meses (até o último lançamento)</option>']
+        .concat(monthKeys.map((key) => `<option value="${key}">${formatMonthLabel(key)}</option>`));
+    selectEl.innerHTML = options.join("");
+
+    const keepPrevious = previousValue && (previousValue === "all" || monthKeys.includes(previousValue));
+    selectEl.value = keepPrevious ? previousValue : currentMonth;
+    return selectEl.value;
+}
+
 export function renderReceivables() {
     if (!elements.financeReceivablesTableBody) return;
 
-    const receivables = getReceivables();
+    const allReceivables = getReceivables();
+    const monthFilter = populatePendingMonthFilter(elements.financeReceivablesMonthFilter, allReceivables);
+    const receivables = monthFilter === "all"
+        ? allReceivables
+        : allReceivables.filter((entry) => getFinanceMonthKey(entry.date) === monthFilter);
+
     elements.financeReceivablesTableBody.innerHTML = "";
     if (elements.financeReceivablesEmptyState) {
         elements.financeReceivablesEmptyState.classList.toggle("hidden", receivables.length > 0);
@@ -481,7 +507,12 @@ export function renderReceivables() {
 export function renderPayables() {
     if (!elements.financePayablesTableBody) return;
 
-    const payables = getPayables();
+    const allPayables = getPayables();
+    const monthFilter = populatePendingMonthFilter(elements.financePayablesMonthFilter, allPayables);
+    const payables = monthFilter === "all"
+        ? allPayables
+        : allPayables.filter((entry) => getFinanceMonthKey(entry.date) === monthFilter);
+
     elements.financePayablesTableBody.innerHTML = "";
     if (elements.financePayablesEmptyState) {
         elements.financePayablesEmptyState.classList.toggle("hidden", payables.length > 0);
@@ -713,7 +744,13 @@ function printPendingReport(entries, title, columns) {
 
 
 export function printReceivablesReport() {
-    printPendingReport(getReceivables(), "Contas a receber", {
+    const allReceivables = getReceivables();
+    const monthFilter = elements.financeReceivablesMonthFilter ? elements.financeReceivablesMonthFilter.value : "all";
+    const receivables = monthFilter === "all"
+        ? allReceivables
+        : allReceivables.filter((entry) => getFinanceMonthKey(entry.date) === monthFilter);
+
+    printPendingReport(receivables, "Contas a receber", {
         headers: ["Cliente", "Categoria", "Descrição", "Valor", "Vencimento"],
         row: (entry) => {
             const client = findClient(entry.clientId);
@@ -730,7 +767,13 @@ export function printReceivablesReport() {
 
 
 export function printPayablesReport() {
-    printPendingReport(getPayables(), "Contas a pagar", {
+    const allPayables = getPayables();
+    const monthFilter = elements.financePayablesMonthFilter ? elements.financePayablesMonthFilter.value : "all";
+    const payables = monthFilter === "all"
+        ? allPayables
+        : allPayables.filter((entry) => getFinanceMonthKey(entry.date) === monthFilter);
+
+    printPendingReport(payables, "Contas a pagar", {
         headers: ["Fornecedor/Descrição", "Categoria", "Valor", "Vencimento"],
         row: (entry) => `<tr>
             <td>${escapeHTML(entry.description)}</td>
