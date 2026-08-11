@@ -54,6 +54,10 @@ const DATABASE_CONFIG = {
 // Estado interno do módulo: conexão ativa com o IndexedDB (ou null se indisponível).
 let appDatabase = null;
 
+export function getStorageModeLabel() {
+    return appDatabase ? "IndexedDB (local, por navegador)" : "localStorage (local, por navegador)";
+}
+
 /**
  * Abre (ou cria) a conexão com o IndexedDB. Deve ser chamada uma vez, no boot da aplicação.
  * Caso o navegador não suporte IndexedDB, ou a abertura falhe, o módulo cai automaticamente

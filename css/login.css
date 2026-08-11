@@ -59,17 +59,8 @@
 
     pointer-events: none;
 
-    animation: justiceGlow 4s ease-in-out infinite;
-}
-
-@keyframes justiceGlow {
-    0%, 100% {
-        filter: brightness(1);
-    }
-
-    50% {
-        filter: brightness(1.15);
-    }
+    /* A animação dela (idle, intro, glow...) não fica mais aqui — é
+       controlada pelo atributo data-anim via css/justitia.css + js/justitia.js */
 }
 
 /* ====================== 3) LOGO (superior esquerdo) ======================

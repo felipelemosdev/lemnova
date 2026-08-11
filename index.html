@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lemnova | CRM Jurídico</title>
     <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/justitia.css">
     <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -98,6 +99,10 @@
                     <button class="nav-link" type="button" data-view="tasks">
                      <span class="nav-icon">✓</span>
                      <span class="nav-label">Tarefas</span>
+                    </button>
+                    <button class="nav-link" type="button" data-view="settings">
+                        <span class="nav-icon" aria-hidden="true">⚙</span>
+                        <span class="nav-label">Configuração</span>
                     </button>
                 </nav>
 
@@ -540,6 +545,10 @@
                                 <div>
                                     <p class="eyebrow">Clientes já cadastrados</p>
                                     <h3>Lista de clientes</h3>
+                                </div>
+                                <div class="view-toggle" role="group" aria-label="Modo de visualização">
+                                    <button id="clientViewCards" class="btn-ghost view-toggle-button active" type="button" data-view-mode="cards">▦ Cards</button>
+                                    <button id="clientViewList" class="btn-ghost view-toggle-button" type="button" data-view-mode="list">☰ Lista</button>
                                 </div>
                             </div>
 
@@ -1222,7 +1231,66 @@
                     </div>
                 </section>
                                
+
+                <section id="settingsSection" class="content-section">
+                    <div class="workspace-grid">
+                        <section class="workspace-panel">
+                            <div class="section-heading">
+                                <div>
+                                    <p class="eyebrow">Configuração</p>
+                                    <h3>Sobre o sistema</h3>
+                                </div>
+                            </div>
+
+                            <div class="client-detail-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                                <div class="detail-item">
+                                    <span>Sistema</span>
+                                    <strong>Lemnova CRM Jurídico</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Versão</span>
+                                    <strong>0.1.50 · BETA</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Armazenamento</span>
+                                    <strong id="settingsStorageMode">Verificando...</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Registros no sistema</span>
+                                    <strong id="settingsRecordCount">—</strong>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="workspace-panel">
+                            <div class="section-heading">
+                                <div>
+                                    <p class="eyebrow">Sessão</p>
+                                    <h3>Usuário conectado</h3>
+                                </div>
+                            </div>
+
+                            <div class="client-detail-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                                <div class="detail-item">
+                                    <span>Usuário</span>
+                                    <strong id="settingsSessionUser">—</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Login em</span>
+                                    <strong id="settingsSessionTime">—</strong>
+                                </div>
+                            </div>
+
+                            <p class="field-hint">A troca de senha e o gerenciamento de outros usuários serão liberados quando o login por usuário/senha individual (Supabase Auth) estiver ativo.</p>
+
+                            <button id="settingsLogoutButton" class="btn btn-danger" type="button">Encerrar sessão</button>
+                        </section>
+                    </div>
+                </section>
             </main>
+
+            <img src="assets/images/justitia.png" alt="" aria-hidden="true" class="justitia justitia--float">
+            <button id="justitiaCallButton" class="justitia-call-button" type="button" title="Chamar Justitia">⚖</button>
         </section>
         
           <!-- Modal de confirmação -->

@@ -24,11 +24,13 @@ import {
 } from "./dom.js";
 import { createId, todayISO } from "./utils.js";
 
-import { hydrateSession, handleLogin, handleLogout } from "./auth.js";
+import { hydrateSession, handleLogin, handleLogout, renderSettingsInfo } from "./auth.js";
+import { playJustitiaAnimation, showJustitiaFloating } from "./justitia.js";
 
 import {
     handleClientSubmit,
     handleClientTableClick,
+    setClientViewMode,
     resetClientForm,
     showClientMode,
     handleCpfInput,
@@ -128,6 +130,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     await seedInitialData();
     await hydrateSession();
 
+    playJustitiaAnimation(document.querySelector(".login-figure"), "intro");
+
     showClientMode("list");
     renderAll();
     startClock();
@@ -136,6 +140,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 function bindEvents() {
     elements.loginForm.addEventListener("submit", handleLogin);
     elements.logoutButton.addEventListener("click", handleLogout);
+    if (elements.justitiaCallButton) {
+        elements.justitiaCallButton.addEventListener("click", () => showJustitiaFloating(elements.justitiaFloat));
+    }
     elements.cancelDeleteButton.addEventListener("click", closeConfirmModal);
     elements.confirmDeleteButton.addEventListener("click", confirmClientDelete);
     elements.mobileMenuButton.addEventListener("click", toggleMobileMenu);
@@ -218,6 +225,12 @@ function bindEvents() {
     }
     elements.clientSortOrder.addEventListener("change", renderClients);
     elements.clientTableBody.addEventListener("click", handleClientTableClick);
+    if (elements.clientViewCards) {
+        elements.clientViewCards.addEventListener("click", () => setClientViewMode("cards"));
+    }
+    if (elements.clientViewList) {
+        elements.clientViewList.addEventListener("click", () => setClientViewMode("list"));
+    }
     elements.dashAddEventButton.addEventListener("click", () => {
         resetEventForm();
         setActiveView("agenda");
@@ -338,9 +351,15 @@ function bindEvents() {
     elements.navLinks.forEach((link) => {
         link.addEventListener("click", () => {
             setActiveView(link.dataset.view);
+            if (link.dataset.view === "settings") {
+                renderSettingsInfo();
+            }
             elements.sidebar.classList.remove("open");
         });
     });
+    if (elements.settingsLogoutButton) {
+        elements.settingsLogoutButton.addEventListener("click", handleLogout);
+    }
 }
 
 

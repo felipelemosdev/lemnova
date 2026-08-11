@@ -13,6 +13,7 @@ export const appState = {
     installments: [],
     contractPdfTemplates: [],
     editingClientId: null,
+    clientViewMode: "cards",
     editingEventId: null,
     pendingDeleteClientId: null,
     pendingDeleteFinanceId: null,

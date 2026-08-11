@@ -4,7 +4,7 @@
 // do cliente, em clients.js).
 
 import { appState, findClient } from "./state.js";
-import { elements } from "./dom.js";
+import { elements, closeConfirmModal } from "./dom.js";
 import { createId, getExtension, isAllowedDocument, fileToDataURL, getDocumentLabel, formatFileSize, escapeHTML } from "./utils.js";
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
 import { renderAll } from "./main.js";
@@ -77,6 +77,7 @@ export function renderDocuments() {
                 ${documentItem.fileData
                     ? `<button class="action-button" type="button" data-action="preview-document" data-id="${documentItem.id}">Visualizar</button>`
                     : '<span class="empty-state">Prévia indisponível</span>'}
+                <button class="action-button danger" type="button" data-action="delete-document" data-id="${documentItem.id}">Excluir</button>
             </div>
         `;
         elements.documentList.appendChild(item);
@@ -85,12 +86,43 @@ export function renderDocuments() {
 
 
 export function handleDocumentListClick(event) {
-    const button = event.target.closest("button[data-action='preview-document']");
-    if (!button) {
+    const previewButton = event.target.closest("button[data-action='preview-document']");
+    if (previewButton) {
+        openDocumentPreview(previewButton.dataset.id);
         return;
     }
 
-    openDocumentPreview(button.dataset.id);
+    const deleteButton = event.target.closest("button[data-action='delete-document']");
+    if (deleteButton) {
+        requestDocumentDelete(deleteButton.dataset.id);
+    }
+}
+
+
+export function requestDocumentDelete(documentId) {
+    appState.pendingDeleteDocumentId = documentId;
+    appState.pendingDeleteClientId = null;
+    appState.pendingDeleteFinanceId = null;
+    appState.pendingDeleteInstallmentId = null;
+    appState.pendingClearRpvClientId = null;
+    document.getElementById("confirmTitle").textContent = "Excluir processo";
+    document.getElementById("confirmText").textContent = "Esta ação removerá o processo e o arquivo anexado a ele.";
+    elements.confirmOverlay.classList.remove("hidden");
+    elements.cancelDeleteButton.focus();
+}
+
+
+export async function confirmDocumentDelete() {
+    const documentId = appState.pendingDeleteDocumentId;
+    if (!documentId) {
+        closeConfirmModal();
+        return;
+    }
+
+    appState.documents = appState.documents.filter((item) => item.id !== documentId);
+    await saveStorage(STORAGE_KEYS.documents, appState.documents);
+    closeConfirmModal();
+    renderAll();
 }
 
 

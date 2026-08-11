@@ -50,6 +50,37 @@ export function updateFinanceStatusOptions() {
 export async function handleFinanceSubmit(event) {
     event.preventDefault();
 
+    // Modo edição: atualiza o lançamento existente no lugar, sem gerar série de parcelas
+    // (isso só se aplica à criação de um lançamento novo).
+    if (appState.editingFinanceId) {
+        const updatedEntry = {
+            type: elements.financeType.value,
+            category: elements.financeCategory.value,
+            method: elements.financeMethod ? elements.financeMethod.value : "",
+            responsible: elements.financeResponsible ? elements.financeResponsible.value.trim() : "",
+            contractType: elements.financeContractType ? elements.financeContractType.value : "",
+            amount: Number(elements.financeAmount.value),
+            clientId: elements.financeClient.value,
+            status: elements.financeStatus ? elements.financeStatus.value : "",
+            date: elements.financeDate.value,
+            description: elements.financeDescription.value.trim()
+        };
+
+        appState.finance = appState.finance.map((entry) => (
+            entry.id === appState.editingFinanceId
+                ? { ...entry, ...updatedEntry, updatedAt: new Date().toISOString() }
+                : entry
+        ));
+
+        await saveStorage(STORAGE_KEYS.finance, appState.finance);
+        // Se este lançamento é o espelho de uma parcela de contrato, mantém a aba Contratos
+        // sincronizada quando a edição muda a situação (recebido/pago) do lançamento.
+        await syncInstallmentFromFinanceEntry(appState.editingFinanceId, updatedEntry.status === "Recebido" || updatedEntry.status === "Pago");
+        resetFinanceForm();
+        renderAll();
+        return;
+    }
+
     const installmentsCount = elements.financeInstallmentsCount
         ? Math.min(60, Math.max(1, Math.trunc(Number(elements.financeInstallmentsCount.value)) || 1))
         : 1;
@@ -106,6 +137,73 @@ export async function handleFinanceSubmit(event) {
     updateFinanceCategoryOptions();
     updateFinanceStatusOptions();
     renderAll();
+}
+
+
+export function resetFinanceForm() {
+    appState.editingFinanceId = null;
+    elements.financeForm.reset();
+    elements.financeType.value = "Entrada";
+    if (elements.financeContractType) {
+        elements.financeContractType.value = "";
+    }
+    elements.financeDate.value = todayISO();
+    if (elements.financeInstallmentsCount) {
+        elements.financeInstallmentsCount.value = 1;
+        elements.financeInstallmentsCount.disabled = false;
+    }
+    if (elements.cancelFinanceEdit) {
+        elements.cancelFinanceEdit.classList.add("hidden");
+    }
+    if (elements.financeSaveButton) {
+        elements.financeSaveButton.textContent = "Salvar lançamento";
+    }
+    if (elements.financeFormTitle) {
+        elements.financeFormTitle.textContent = "Nova movimentação";
+    }
+    updateFinanceCategoryOptions();
+    updateFinanceStatusOptions();
+}
+
+
+// Preenche o formulário com um lançamento existente para edição. Não se aplica a séries
+// parceladas geradas automaticamente (cada parcela é editada individualmente, sem afetar
+// as demais) — por isso o campo "Parcelas" fica travado em modo edição.
+export function fillFinanceForm(entryId) {
+    const entry = appState.finance.find((item) => item.id === entryId);
+    if (!entry) {
+        return;
+    }
+
+    appState.editingFinanceId = entryId;
+    elements.financeType.value = entry.type === "Saída" ? "Saída" : "Entrada";
+    updateFinanceCategoryOptions();
+    elements.financeCategory.value = entry.category || inferFinanceCategory(entry);
+    if (elements.financeMethod) elements.financeMethod.value = entry.method || "PIX";
+    if (elements.financeResponsible) elements.financeResponsible.value = entry.responsible || "";
+    if (elements.financeContractType) elements.financeContractType.value = entry.contractType || "";
+    elements.financeAmount.value = entry.amount || "";
+    elements.financeDate.value = entry.date || todayISO();
+    updateFinanceStatusOptions();
+    if (elements.financeStatus) elements.financeStatus.value = getFinanceStatus(entry);
+    elements.financeClient.value = entry.clientId || "";
+    elements.financeDescription.value = entry.description || "";
+
+    if (elements.financeInstallmentsCount) {
+        elements.financeInstallmentsCount.value = 1;
+        elements.financeInstallmentsCount.disabled = true;
+    }
+    if (elements.cancelFinanceEdit) {
+        elements.cancelFinanceEdit.classList.remove("hidden");
+    }
+    if (elements.financeSaveButton) {
+        elements.financeSaveButton.textContent = "Alterar lançamento";
+    }
+    if (elements.financeFormTitle) {
+        elements.financeFormTitle.textContent = "Editar lançamento";
+    }
+
+    elements.financeForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 
@@ -265,13 +363,22 @@ function buildFinanceRow(entry) {
         <td>${formatCurrency(entry.amount)}</td>
         <td>${formatDate(entry.date)}</td>
         <td>${financeStatusPill(entry)}</td>
-        <td><button class="action-button danger" type="button" data-action="delete-finance" data-id="${entry.id}">Excluir</button></td>
+        <td>
+            <button class="action-button" type="button" data-action="edit-finance" data-id="${entry.id}">Editar</button>
+            <button class="action-button danger" type="button" data-action="delete-finance" data-id="${entry.id}">Excluir</button>
+        </td>
     `;
     return row;
 }
 
 
 export function handleFinanceTableClick(event) {
+    const editButton = event.target.closest("button[data-action='edit-finance']");
+    if (editButton) {
+        fillFinanceForm(editButton.dataset.id);
+        return;
+    }
+
     const button = event.target.closest("button[data-action='delete-finance']");
     if (!button) {
         return;
@@ -296,6 +403,9 @@ export async function confirmFinanceDelete() {
     }
 
     appState.finance = appState.finance.filter((entry) => entry.id !== financeId);
+    if (appState.editingFinanceId === financeId) {
+        resetFinanceForm();
+    }
     await saveStorage(STORAGE_KEYS.finance, appState.finance);
     closeConfirmModal();
     renderAll();

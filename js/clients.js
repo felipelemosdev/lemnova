@@ -17,7 +17,8 @@ import {
     escapeHTML,
     fileToDataURL,
     isAllowedImage,
-    isAllowedPdf
+    isAllowedPdf,
+    createStatusPill
 } from "./utils.js";
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
 import { openDocumentPreview } from "./documents.js";
@@ -499,6 +500,18 @@ export function sortClients(clients, order) {
 }
 
 
+export function setClientViewMode(mode) {
+    appState.clientViewMode = mode === "list" ? "list" : "cards";
+    if (elements.clientViewCards) {
+        elements.clientViewCards.classList.toggle("active", appState.clientViewMode === "cards");
+    }
+    if (elements.clientViewList) {
+        elements.clientViewList.classList.toggle("active", appState.clientViewMode === "list");
+    }
+    renderClients();
+}
+
+
 export function renderClients() {
     const searchTerm = elements.clientSearch.value.trim().toLowerCase();
     const benefitFilter = elements.clientBenefitFilter ? elements.clientBenefitFilter.value : "";
@@ -517,11 +530,22 @@ export function renderClients() {
     elements.clientTableBody.innerHTML = "";
     elements.clientEmptyState.classList.toggle("hidden", filteredClients.length > 0);
 
+    if (appState.clientViewMode === "list") {
+        renderClientsAsList(filteredClients);
+    } else {
+        renderClientsAsCards(filteredClients);
+    }
+}
+
+
+function renderClientsAsCards(filteredClients) {
+    elements.clientTableBody.classList.remove("client-profile-list-table-wrap");
+    elements.clientTableBody.classList.add("client-profile-list");
+
     filteredClients.forEach((client) => {
         const card = document.createElement("article");
         card.className = "client-profile-card";
         card.dataset.clientId = client.id;
-        const clientDocuments = getClientDocuments(client.id);
         const isOpen = appState.activeClientDetailsId === client.id;
 
         card.innerHTML = `
@@ -531,50 +555,116 @@ export function renderClients() {
                     <strong>${escapeHTML(client.name)}</strong>
                     <span>CPF ${escapeHTML(formatCpf(client.document))} · ${escapeHTML(client.status || "Sem status")}</span>
                 </div>
-                <div class="table-actions">
-                    <button class="action-button" type="button" data-action="toggle-client" data-id="${client.id}">${isOpen ? "Fechar" : "Abrir"}</button>
-                    <button class="action-button" type="button" data-action="print-contract" data-id="${client.id}">🖨 Contrato</button>
-                    <button class="action-button" type="button" data-action="edit" data-id="${client.id}">Editar</button>
-                    <button class="action-button danger" type="button" data-action="delete" data-id="${client.id}">Excluir</button>
-                </div>
+                ${createClientActions(client, isOpen)}
             </div>
 
             <div class="client-expanded ${isOpen ? "" : "hidden"}">
-                <div class="client-detail-grid">
-                    ${createDetailItem("CPF", formatCpf(client.document))}
-                    ${createDetailItem("RG", client.rg)}
-                    ${createDetailItem("Nacionalidade", client.nationality)}
-                    ${createDetailItem("Estado civil", client.maritalStatus)}
-                    ${createDetailItem("Profissão", client.profession)}
-                    ${createDetailItem("Benefício", client.benefit)}
-                    ${createDetailItem("Telefone", client.phone)}
-                    ${createDetailItem("Email", client.email)}
-                    ${createDetailItem("Senha INSS", client.inssPassword || "Não informado")}
-                    ${createDetailItem("CEP", client.address?.cep || "Não informado")}
-                    ${createDetailItem("Rua", client.address?.street || "Não informado")}
-                    ${createDetailItem("Número", client.address?.number || "Não informado")}
-                    ${createDetailItem("Bairro", client.address?.district || "Não informado")}
-                    ${createDetailItem("Cidade/UF", [client.address?.city, client.address?.state].filter(Boolean).join(" - ") || "Não informado")}
-                    ${createDetailItem("Complemento", client.address?.complement || "Não informado")}
-                    ${createDetailItem("Observações", client.notes || "Sem observações", "wide")}
-                </div>
-
-                ${createClientPdfBlock(client)}
-
-                <div class="client-documents-block">
-                    <div>
-                        <strong>Processos judiciais vinculados</strong>
-                        <span>${clientDocuments.length ? `${clientDocuments.length} processo(s) vinculado(s)` : "Nenhum processo vinculado"}</span>
-                    </div>
-                    <div class="client-document-list">
-                        ${clientDocuments.length ? clientDocuments.map(createClientDocumentItem).join("") : '<span class="empty-state">Nenhum processo judicial cadastrado para este cliente.</span>'}
-                    </div>
-                </div>
+                ${buildClientExpandedContent(client)}
             </div>
         `;
 
         elements.clientTableBody.appendChild(card);
     });
+}
+
+
+function renderClientsAsList(filteredClients) {
+    elements.clientTableBody.classList.remove("client-profile-list");
+    elements.clientTableBody.classList.add("client-profile-list-table-wrap");
+
+    const rows = filteredClients.map((client) => {
+        const isOpen = appState.activeClientDetailsId === client.id;
+        const row = `
+            <tr class="client-row" data-client-id="${client.id}">
+                <td>
+                    <div class="client-cell">
+                        ${createClientAvatar(client)}
+                        <div>
+                            <strong>${escapeHTML(client.name)}</strong>
+                            <span>CPF ${escapeHTML(formatCpf(client.document))}</span>
+                        </div>
+                    </div>
+                </td>
+                <td>${escapeHTML(client.phone || "Não informado")}</td>
+                <td>${client.benefit ? `<span class="type-pill">${escapeHTML(client.benefit)}</span>` : "—"}</td>
+                <td>${createStatusPill(client.status || "Sem status")}</td>
+                <td class="table-actions">${createClientActions(client, isOpen)}</td>
+            </tr>
+        `;
+
+        const detailRow = isOpen ? `
+            <tr class="client-row-detail">
+                <td colspan="5">
+                    <div class="client-expanded">
+                        ${buildClientExpandedContent(client)}
+                    </div>
+                </td>
+            </tr>
+        ` : "";
+
+        return row + detailRow;
+    }).join("");
+
+    elements.clientTableBody.innerHTML = filteredClients.length ? `
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Cliente</th><th>Telefone</th><th>Tipo de contrato</th><th>Status</th><th>Ações</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    ` : "";
+}
+
+
+function createClientActions(client, isOpen) {
+    return `
+        <div class="table-actions">
+            <button class="action-button" type="button" data-action="toggle-client" data-id="${client.id}">${isOpen ? "Fechar" : "Abrir"}</button>
+            <button class="action-button" type="button" data-action="print-contract" data-id="${client.id}">🖨 Contrato</button>
+            <button class="action-button" type="button" data-action="edit" data-id="${client.id}">Editar</button>
+            <button class="action-button danger" type="button" data-action="delete" data-id="${client.id}">Excluir</button>
+        </div>
+    `;
+}
+
+
+function buildClientExpandedContent(client) {
+    const clientDocuments = getClientDocuments(client.id);
+
+    return `
+        <div class="client-detail-grid">
+            ${createDetailItem("CPF", formatCpf(client.document))}
+            ${createDetailItem("RG", client.rg)}
+            ${createDetailItem("Nacionalidade", client.nationality)}
+            ${createDetailItem("Estado civil", client.maritalStatus)}
+            ${createDetailItem("Profissão", client.profession)}
+            ${createDetailItem("Benefício", client.benefit)}
+            ${createDetailItem("Telefone", client.phone)}
+            ${createDetailItem("Email", client.email)}
+            ${createDetailItem("Senha INSS", client.inssPassword || "Não informado")}
+            ${createDetailItem("CEP", client.address?.cep || "Não informado")}
+            ${createDetailItem("Rua", client.address?.street || "Não informado")}
+            ${createDetailItem("Número", client.address?.number || "Não informado")}
+            ${createDetailItem("Bairro", client.address?.district || "Não informado")}
+            ${createDetailItem("Cidade/UF", [client.address?.city, client.address?.state].filter(Boolean).join(" - ") || "Não informado")}
+            ${createDetailItem("Complemento", client.address?.complement || "Não informado")}
+            ${createDetailItem("Observações", client.notes || "Sem observações", "wide")}
+        </div>
+
+        ${createClientPdfBlock(client)}
+
+        <div class="client-documents-block">
+            <div>
+                <strong>Processos judiciais vinculados</strong>
+                <span>${clientDocuments.length ? `${clientDocuments.length} processo(s) vinculado(s)` : "Nenhum processo vinculado"}</span>
+            </div>
+            <div class="client-document-list">
+                ${clientDocuments.length ? clientDocuments.map(createClientDocumentItem).join("") : '<span class="empty-state">Nenhum processo judicial cadastrado para este cliente.</span>'}
+            </div>
+        </div>
+    `;
 }
 
 

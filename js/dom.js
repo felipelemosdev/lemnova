@@ -4,6 +4,7 @@
 // exclusão de clientes e de lançamentos financeiros).
 
 import { appState } from "./state.js";
+import { showJustitiaFloating } from "./justitia.js";
 
 export const elements = {};
 
@@ -22,6 +23,8 @@ export function cacheElements() {
     elements.sidebar = document.querySelector(".sidebar");
     elements.sidebarToggle = document.getElementById("sidebarToggle");
     elements.navLinks = document.querySelectorAll(".nav-link");
+    elements.justitiaFloat = document.querySelector(".justitia--float");
+    elements.justitiaCallButton = document.getElementById("justitiaCallButton");
     elements.pageTitle = document.getElementById("pageTitle");
     elements.dateDisplays = document.querySelectorAll(".date-display");
     elements.sections = {
@@ -31,13 +34,16 @@ export function cacheElements() {
         finance: document.getElementById("financeSection"),
         contracts: document.getElementById("contractsSection"),
         agenda: document.getElementById("agendaSection"),
-        tasks: document.getElementById("tasksSection")
+        tasks: document.getElementById("tasksSection"),
+        settings: document.getElementById("settingsSection")
     };
     elements.dashAddEventButton = document.getElementById("dashAddEventButton");
     elements.dashEventList = document.getElementById("dashEventList");
     elements.clientForm = document.getElementById("clientForm");
     elements.clientFormTitle = document.getElementById("clientFormTitle");
     elements.cancelClientEdit = document.getElementById("cancelClientEdit");
+    elements.clientViewCards = document.getElementById("clientViewCards");
+    elements.clientViewList = document.getElementById("clientViewList");
     elements.clientId = document.getElementById("clientId");
     elements.clientName = document.getElementById("clientName");
     elements.clientEmail = document.getElementById("clientEmail");
@@ -240,6 +246,11 @@ export function cacheElements() {
     elements.contractModalWarning = document.getElementById("contractModalWarning");
     elements.contractCancelButton = document.getElementById("contractCancelButton");
     elements.contractGenerateButton = document.getElementById("contractGenerateButton");
+    elements.settingsStorageMode = document.getElementById("settingsStorageMode");
+    elements.settingsRecordCount = document.getElementById("settingsRecordCount");
+    elements.settingsSessionUser = document.getElementById("settingsSessionUser");
+    elements.settingsSessionTime = document.getElementById("settingsSessionTime");
+    elements.settingsLogoutButton = document.getElementById("settingsLogoutButton");
 }
 
 
@@ -251,7 +262,8 @@ export function setActiveView(viewName) {
         finance: "Financeiro",
         contracts: "Contratos",
         agenda: "Agenda",
-        tasks: "Tarefas"
+        tasks: "Tarefas",
+        settings: "Configuração"
     };
 
     appState.currentView = viewName;
@@ -264,6 +276,8 @@ export function setActiveView(viewName) {
     elements.navLinks.forEach((link) => {
         link.classList.toggle("active", link.dataset.view === viewName);
     });
+
+    showJustitiaFloating(elements.justitiaFloat);
 }
 
 
