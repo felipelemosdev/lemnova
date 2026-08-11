@@ -56,9 +56,42 @@ export function playJustitiaAnimation(element, name) {
     }
 }
 
-// Timer do widget flutuante — guardado fora da função pra poder cancelar
-// e reiniciar a contagem toda vez que ela for chamada de novo antes de sumir.
+// Timer e estado do widget flutuante — guardados fora das funções pra poder
+// cancelar/reiniciar a contagem e saber se ela está visível agora ou não.
 let floatHideTimer = null;
+let floatVisible = false;
+
+/**
+ * Pega o botão de chamar a Justitia automaticamente (pela classe que já
+ * existe no HTML). Não precisa ser passado como parâmetro em nenhuma
+ * chamada existente — só usado internamente pra sincronizar o "sumiço"
+ * dele com o aparecimento dela.
+ */
+function getJustitiaCallButton() {
+    return document.querySelector(".justitia-call-button");
+}
+
+/**
+ * Mede a altura atual do rodapé (footer.footer) e guarda numa CSS custom
+ * property (--justitia-floor) pra .justitia--float poder encostar os pés
+ * nele via CSS (ver justitia.css). Roda no carregamento e de novo em cada
+ * resize, porque a altura do footer pode mudar (quebra de linha em telas
+ * menores, por exemplo).
+ */
+function updateJustitiaFloorOffset() {
+    const footer = document.querySelector(".footer");
+    const height = footer ? footer.getBoundingClientRect().height : 0;
+    document.documentElement.style.setProperty("--justitia-floor", `${height}px`);
+}
+
+if (typeof window !== "undefined") {
+    window.addEventListener("resize", updateJustitiaFloorOffset);
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", updateJustitiaFloorOffset);
+    } else {
+        updateJustitiaFloorOffset();
+    }
+}
 
 /**
  * Mostra a Justitia flutuante por um tempo (padrão 10s) e some sozinha depois.
@@ -72,9 +105,40 @@ export function showJustitiaFloating(element, duration = 10000) {
     if (!element) return;
 
     clearTimeout(floatHideTimer);
+    floatVisible = true;
     playJustitiaAnimation(element, "appear");
+    getJustitiaCallButton()?.classList.add("is-morphed");
 
     floatHideTimer = setTimeout(() => {
-        playJustitiaAnimation(element, "disappear");
+        hideJustitiaFloating(element);
     }, duration);
+}
+
+/**
+ * Esconde a Justitia flutuante imediatamente (cancela a contagem automática).
+ * @param {HTMLElement} element - o <img class="justitia--float">
+ */
+export function hideJustitiaFloating(element) {
+    if (!element) return;
+
+    clearTimeout(floatHideTimer);
+    floatVisible = false;
+    playJustitiaAnimation(element, "disappear");
+    getJustitiaCallButton()?.classList.remove("is-morphed");
+}
+
+/**
+ * Alterna a Justitia flutuante: se estiver visível, esconde na hora;
+ * se estiver escondida, chama ela (mesmo comportamento de showJustitiaFloating).
+ * Usada pelo botão "chamar Justitia".
+ *
+ * @param {HTMLElement} element - o <img class="justitia--float">
+ * @param {number} [duration] - tempo visível em milissegundos (padrão 10000)
+ */
+export function toggleJustitiaFloating(element, duration = 10000) {
+    if (floatVisible) {
+        hideJustitiaFloating(element);
+    } else {
+        showJustitiaFloating(element, duration);
+    }
 }

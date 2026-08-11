@@ -108,7 +108,11 @@
 .justitia--float {
     position: fixed;
     right: 18px;
-    bottom: 74px;
+    /* --justitia-floor é medido em js/justitia.js (altura real do rodapé).
+       --justitia-floor-adjust é só um ajuste fino manual, em px, caso a
+       imagem tenha espaço transparente embaixo e os pés não encostem
+       "no talo" — pode subir esse número (ex: 6px) se sobrar espaço. */
+    bottom: calc(var(--justitia-floor, 0px) + var(--justitia-floor-adjust, 0px));
     z-index: 30;
 
     width: 140px;
@@ -141,14 +145,56 @@
     color: var(--color-navy);
     background: var(--color-gold);
     box-shadow: 0 10px 24px rgba(212, 175, 55, 0.32);
+
+    /* transição de "volta" (quando ela some e o botão reaparece) — com um
+       pequeno atraso pra dar a sensação de que ele nasce dela, e não que
+       os dois aparecem ao mesmo tempo */
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.25s ease 0.2s, transform 0.25s ease 0.2s;
 }
 
 .justitia-call-button:hover {
     background: #e2bf4b;
 }
 
+/* is-morphed: aplicada pelo justitia.js quando a Justitia flutuante aparece.
+   O botão encolhe e some, como se tivesse "virado" ela. Sem atraso aqui —
+   some na hora que ela é chamada. */
+.justitia-call-button.is-morphed {
+    opacity: 0;
+    transform: scale(0.35);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* thinking: usada quando ela está processando/esperando resposta da IA
+   (caixa de diálogo, próxima atualização). Balanço leve + brilho pulsante,
+   pra dar sensação de "processamento" sem precisar de sprite novo. */
+[data-anim="thinking"] {
+    animation: justitiaThinking 1.8s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+@keyframes justitiaThinking {
+    0%, 100% {
+        transform: rotate(0deg) translateY(0);
+        filter: brightness(1);
+    }
+    25% {
+        transform: rotate(-2deg) translateY(-3px);
+    }
+    50% {
+        transform: rotate(0deg) translateY(0);
+        filter: brightness(1.12);
+    }
+    75% {
+        transform: rotate(2deg) translateY(-3px);
+    }
+}
+
 /* ============================================================
-   NOVAS ANIMAÇÕES ENTRAM AQUI EMBAIXO (ex: wave, thinking, celebrate...)
+   NOVAS ANIMAÇÕES ENTRAM AQUI EMBAIXO (ex: wave, celebrate...)
 
    [data-anim="nome-da-animacao"] {
        animation: justitiaNomeDaAnimacao <duração> <easing> <iteração>;

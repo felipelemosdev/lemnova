@@ -25,7 +25,7 @@ import {
 import { createId, todayISO } from "./utils.js";
 
 import { hydrateSession, handleLogin, handleLogout, renderSettingsInfo } from "./auth.js";
-import { playJustitiaAnimation, showJustitiaFloating } from "./justitia.js";
+import { playJustitiaAnimation, toggleJustitiaFloating } from "./justitia.js";
 
 import {
     handleClientSubmit,
@@ -141,7 +141,7 @@ function bindEvents() {
     elements.loginForm.addEventListener("submit", handleLogin);
     elements.logoutButton.addEventListener("click", handleLogout);
     if (elements.justitiaCallButton) {
-        elements.justitiaCallButton.addEventListener("click", () => showJustitiaFloating(elements.justitiaFloat));
+        elements.justitiaCallButton.addEventListener("click", () => toggleJustitiaFloating(elements.justitiaFloat));
     }
     elements.cancelDeleteButton.addEventListener("click", closeConfirmModal);
     elements.confirmDeleteButton.addEventListener("click", confirmClientDelete);

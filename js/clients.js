@@ -578,7 +578,6 @@ function renderClientsAsList(filteredClients) {
             <tr class="client-row" data-client-id="${client.id}">
                 <td>
                     <div class="client-cell">
-                        ${createClientAvatar(client)}
                         <div>
                             <strong>${escapeHTML(client.name)}</strong>
                             <span>CPF ${escapeHTML(formatCpf(client.document))}</span>
@@ -586,15 +585,13 @@ function renderClientsAsList(filteredClients) {
                     </div>
                 </td>
                 <td>${escapeHTML(client.phone || "Não informado")}</td>
-                <td>${client.benefit ? `<span class="type-pill">${escapeHTML(client.benefit)}</span>` : "—"}</td>
-                <td>${createStatusPill(client.status || "Sem status")}</td>
-                <td class="table-actions">${createClientActions(client, isOpen)}</td>
+                <td class="table-actions">${createClientListActions(client, isOpen)}</td>
             </tr>
         `;
 
         const detailRow = isOpen ? `
             <tr class="client-row-detail">
-                <td colspan="5">
+                <td colspan="3">
                     <div class="client-expanded">
                         ${buildClientExpandedContent(client)}
                     </div>
@@ -609,7 +606,7 @@ function renderClientsAsList(filteredClients) {
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>Cliente</th><th>Telefone</th><th>Tipo de contrato</th><th>Status</th><th>Ações</th></tr>
+                    <tr><th>Cliente</th><th>Telefone</th><th>Ações</th></tr>
                 </thead>
                 <tbody>${rows}</tbody>
             </table>
@@ -625,6 +622,17 @@ function createClientActions(client, isOpen) {
             <button class="action-button" type="button" data-action="print-contract" data-id="${client.id}">🖨 Contrato</button>
             <button class="action-button" type="button" data-action="edit" data-id="${client.id}">Editar</button>
             <button class="action-button danger" type="button" data-action="delete" data-id="${client.id}">Excluir</button>
+        </div>
+    `;
+}
+
+
+// Ações da visão em Lista: só "Abrir/Fechar" (sem Contrato/Editar/Excluir), a
+// pedido do Felipe. A visão em Cards continua usando createClientActions acima.
+function createClientListActions(client, isOpen) {
+    return `
+        <div class="table-actions">
+            <button class="action-button" type="button" data-action="toggle-client" data-id="${client.id}">${isOpen ? "Fechar" : "Abrir"}</button>
         </div>
     `;
 }
