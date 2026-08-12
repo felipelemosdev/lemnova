@@ -76,7 +76,7 @@ textarea:focus {
 }
 
 .btn-primary {
-    color: var(--color-navy);
+    color: var(--color-navy-fixed);
     background: var(--color-gold);
     box-shadow: 0 10px 24px rgba(212, 175, 55, 0.22);
 }
@@ -86,7 +86,7 @@ textarea:focus {
 }
 
 .btn-danger {
-    color: var(--color-white);
+    color: var(--color-white-fixed);
     background: var(--color-danger);
 }
 
@@ -95,7 +95,7 @@ textarea:focus {
 }
 
 .btn-success {
-    color: var(--color-white);
+    color: var(--color-white-fixed);
     background: var(--color-success);
 }
 
@@ -105,7 +105,7 @@ textarea:focus {
 
 .btn-secondary {
     border: 1px solid rgba(255, 255, 255, 0.18);
-    color: var(--color-white);
+    color: var(--color-white-fixed);
     background: rgba(255, 255, 255, 0.08);
 }
 
@@ -311,10 +311,6 @@ td {
     border-bottom: 1px solid var(--color-border);
     text-align: left;
     vertical-align: middle;
-}
-
-tbody tr:last-child td {
-    border-bottom: 0;
 }
 
 th {
@@ -526,4 +522,81 @@ td {
     min-height: 30px;
     font-size: 0.74rem;
     padding: 0 11px;
+}
+
+/* ============================================================================
+   Interruptor (toggle switch) — usado hoje pelo tema escuro em Configurações,
+   mas é um componente genérico, reaproveitável em qualquer preferência on/off.
+   ============================================================================ */
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-white);
+}
+
+.switch-row strong {
+    display: block;
+    color: var(--color-navy);
+}
+
+.switch-row span {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+}
+
+.switch {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+}
+
+.switch input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    min-height: 0;
+}
+
+.switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--color-border);
+    transition: background 0.2s ease;
+    pointer-events: none;
+}
+
+.switch-track::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--color-white-fixed);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease;
+}
+
+.switch input:checked + .switch-track {
+    background: var(--color-gold);
+}
+
+.switch input:checked + .switch-track::before {
+    transform: translateX(20px);
+}
+
+.switch input:focus-visible + .switch-track {
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
 }

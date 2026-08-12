@@ -9,6 +9,16 @@
     --color-navy: #021020;
     --color-navy-2: #1a1a1a;
 
+    /* Fixo: não muda com o tema. Usado em fundos que precisam continuar
+       escuros/navy mesmo quando --color-navy vira uma cor clara no tema
+       escuro (sidebar, rodapé, botão primário, botão da Justitia). */
+    --color-navy-fixed: #021020;
+
+    /* Fixo: idem acima, mas para texto branco sobre fundos coloridos/escuros
+       (botões danger/success/secondary, sidebar, badge) que não devem
+       escurecer quando --color-white virar uma cor escura no tema escuro. */
+    --color-white-fixed: #ffffff;
+
     --color-gold: #d4af37;
     --color-gold-dark: #ad8820;
 

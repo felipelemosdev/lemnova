@@ -4,6 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lemnova | CRM Jurídico</title>
+    <script>
+        // Aplica o tema salvo (claro/escuro) antes da primeira pintura da página,
+        // pra não piscar tema claro por uma fração de segundo antes do JS carregar.
+        // Ver js/theme.js para a lógica completa de troca/persistência do tema.
+        (function () {
+            try {
+                if (localStorage.getItem("juresone.theme") === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            } catch (error) {
+                // localStorage indisponível — segue no tema claro (padrão).
+            }
+        })();
+    </script>
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/justitia.css">
     <link rel="stylesheet" href="css/login.css">
@@ -17,6 +31,7 @@
     <link rel="stylesheet" href="css/chat-messages.css">
     <link rel="stylesheet" href="css/print.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/theme-dark.css">
 </head>
 <body>
     <div id="app" class="app-shell">
@@ -1245,6 +1260,26 @@
                         <section class="workspace-panel">
                             <div class="section-heading">
                                 <div>
+                                    <p class="eyebrow">Aparência</p>
+                                    <h3>Tema do sistema</h3>
+                                </div>
+                            </div>
+
+                            <label class="switch-row" for="themeToggleSwitch">
+                                <div>
+                                    <strong>Tema escuro</strong>
+                                    <span>Deixa as telas do sistema com fundo escuro. A escolha fica salva neste navegador.</span>
+                                </div>
+                                <span class="switch">
+                                    <input type="checkbox" id="themeToggleSwitch">
+                                    <span class="switch-track" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                        </section>
+
+                        <section class="workspace-panel">
+                            <div class="section-heading">
+                                <div>
                                     <p class="eyebrow">Configuração</p>
                                     <h3>Sobre o sistema</h3>
                                 </div>
@@ -1302,7 +1337,7 @@
         </section>
         
           <!-- Modal de confirmação -->
-        <div id="confirmOverlay" class="modal-overlay hidden" role="dialog" 4aria-modal="true" aria-labelledby="confirmTitle">
+        <div id="confirmOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
             <div class="modal-panel">
                 <div>
                     <p class="eyebrow">Confirmação</p>

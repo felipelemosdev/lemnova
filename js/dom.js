@@ -251,6 +251,7 @@ export function cacheElements() {
     elements.settingsSessionUser = document.getElementById("settingsSessionUser");
     elements.settingsSessionTime = document.getElementById("settingsSessionTime");
     elements.settingsLogoutButton = document.getElementById("settingsLogoutButton");
+    elements.themeToggleSwitch = document.getElementById("themeToggleSwitch");
 }
 
 

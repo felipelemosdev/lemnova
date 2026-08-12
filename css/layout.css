@@ -15,8 +15,8 @@
     width: var(--sidebar-width);
     flex-shrink: 0;
     padding: 24px;
-    background: var(--color-navy);
-    color: var(--color-white);
+    background: var(--color-navy-fixed);
+    color: var(--color-white-fixed);
     overflow-y: auto;
     overflow-x: hidden;
     transition: width 0.35s ease, padding 0.35s ease;
@@ -123,7 +123,7 @@
 .nav-link:hover,
 .nav-link.active {
     border-color: rgba(212, 175, 55, 0.36);
-    color: var(--color-white);
+    color: var(--color-white-fixed);
     background: rgba(212, 175, 55, 0.12);
 }
 
@@ -233,7 +233,7 @@
     padding: 0 3px;
     border-radius: 999px;
     background: var(--color-danger);
-    color: var(--color-white);
+    color: var(--color-white-fixed);
     font-size: 0.62rem;
     font-weight: 800;
     line-height: 1;
@@ -314,7 +314,7 @@
     padding: 10px 18px;
     font-size: 0.8rem;
 
-    background: var(--color-navy);
+    background: var(--color-navy-fixed);
     color: #fff;
 
     border-top: 1px solid var(--color-gold);

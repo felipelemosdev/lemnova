@@ -26,6 +26,7 @@ import { createId, todayISO } from "./utils.js";
 
 import { hydrateSession, handleLogin, handleLogout, renderSettingsInfo } from "./auth.js";
 import { playJustitiaAnimation, toggleJustitiaFloating } from "./justitia.js";
+import { initTheme } from "./theme.js";
 
 import {
     handleClientSubmit,
@@ -123,6 +124,7 @@ import "./cnj.js";
 document.addEventListener("DOMContentLoaded", async () => {
     cacheElements();
     bindEvents();
+    initTheme();
     await initializeDatabase();
     await migrateLegacyStorage();
     await loadState();
