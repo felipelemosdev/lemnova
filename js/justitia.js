@@ -22,6 +22,7 @@ export const JUSTITIA_ANIMATIONS = {
     glow: { once: false },
     appear: { once: false },
     disappear: { once: false },
+    thinking: { once: false },
 
     // Novas animações entram aqui, ex:
     // wave: { once: true, returnTo: "idle" },

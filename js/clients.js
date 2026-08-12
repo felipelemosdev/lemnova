@@ -585,7 +585,7 @@ function renderClientsAsList(filteredClients) {
                     </div>
                 </td>
                 <td>${escapeHTML(client.phone || "Não informado")}</td>
-                <td class="table-actions">${createClientListActions(client, isOpen)}</td>
+                <td>${createClientListActions(client, isOpen)}</td>
             </tr>
         `;
 
