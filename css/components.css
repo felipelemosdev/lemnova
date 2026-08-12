@@ -524,6 +524,14 @@ td {
     padding: 0 11px;
 }
 
+/* Configurações: lista vertical de painéis, em vez do grid de 2 colunas usado
+   em outras telas (workspace-grid) — cada painel ocupa a largura toda. */
+.settings-list {
+    display: grid;
+    gap: 16px;
+    max-width: 720px;
+}
+
 /* ============================================================================
    Interruptor (toggle switch) — usado hoje pelo tema escuro em Configurações,
    mas é um componente genérico, reaproveitável em qualquer preferência on/off.
