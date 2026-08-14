@@ -110,6 +110,9 @@ export function cacheElements() {
     elements.installmentModalSaveButton = document.getElementById("installmentModalSaveButton");
     elements.printContractsReportButton = document.getElementById("printContractsReportButton");
     elements.eventForm = document.getElementById("eventForm");
+    elements.eventFormOverlay = document.getElementById("eventFormOverlay");
+    elements.openEventFormButton = document.getElementById("openEventFormButton");
+    elements.closeEventFormButton = document.getElementById("closeEventFormButton");
     elements.eventType = document.getElementById("eventType");
     elements.eventDate = document.getElementById("eventDate");
     elements.eventTime = document.getElementById("eventTime");
@@ -119,7 +122,15 @@ export function cacheElements() {
     elements.cancelEventEdit = document.getElementById("cancelEventEdit");
     elements.saveEventButton = document.getElementById("saveEventButton");
     elements.eventSearch = document.getElementById("eventSearch");
-    elements.eventList = document.getElementById("eventList");
+    elements.eventBoard = document.getElementById("eventBoard");
+    elements.eventListOverdue = document.getElementById("eventListOverdue");
+    elements.eventListToday = document.getElementById("eventListToday");
+    elements.eventListMonth = document.getElementById("eventListMonth");
+    elements.eventCountOverdue = document.getElementById("eventCountOverdue");
+    elements.eventCountToday = document.getElementById("eventCountToday");
+    elements.eventCountMonth = document.getElementById("eventCountMonth");
+    elements.eventViewList = document.getElementById("eventViewList");
+    elements.eventViewCards = document.getElementById("eventViewCards");
     elements.printCompletedEventsButton = document.getElementById("printCompletedEventsButton");
     elements.calendarToday = document.getElementById("calendarToday");
     elements.calendarNextEvent = document.getElementById("calendarNextEvent");

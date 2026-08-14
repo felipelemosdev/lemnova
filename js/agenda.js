@@ -38,7 +38,27 @@ export async function handleEventSubmit(event) {
 
     await saveStorage(STORAGE_KEYS.events, appState.events);
     resetEventForm();
+    closeEventFormModal();
     renderAll();
+}
+
+
+export function openEventFormModal() {
+    elements.eventFormOverlay.classList.remove("hidden");
+    elements.eventType.focus();
+}
+
+
+export function closeEventFormModal() {
+    elements.eventFormOverlay.classList.add("hidden");
+    resetEventForm();
+}
+
+
+export function handleEventFormOverlayClick(event) {
+    if (event.target === elements.eventFormOverlay) {
+        closeEventFormModal();
+    }
 }
 
 
@@ -72,34 +92,106 @@ export function renderEvents() {
         return content.includes(searchTerm);
     });
 
-    elements.eventList.innerHTML = "";
+    const today = todayISO();
+    const monthEnd = getCurrentMonthEndISO();
 
-    if (!filteredEvents.length) {
-        elements.eventList.textContent = "Nenhum evento cadastrado.";
-        elements.eventList.classList.add("empty-state");
+    const groups = {
+        overdue: filteredEvents.filter((eventItem) => eventItem.date < today),
+        today: filteredEvents.filter((eventItem) => eventItem.date === today),
+        // "Restante do mês": depois de hoje, até o último dia do mês corrente.
+        // Eventos além do mês atual não aparecem em nenhuma das 3 categorias.
+        month: filteredEvents.filter((eventItem) => eventItem.date > today && eventItem.date <= monthEnd)
+    };
+
+    renderEventCategory(groups.overdue, elements.eventListOverdue, elements.eventCountOverdue, "Nenhum evento atrasado.");
+    renderEventCategory(groups.today, elements.eventListToday, elements.eventCountToday, "Nenhum evento para hoje.");
+    renderEventCategory(groups.month, elements.eventListMonth, elements.eventCountMonth, "Nenhum outro evento este mês.");
+}
+
+
+// Último dia (ISO) do mês corrente, usado como limite da categoria "Restante do mês".
+function getCurrentMonthEndISO() {
+    const [year, month] = todayISO().split("-").map(Number);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+}
+
+
+function renderEventCategory(eventsInGroup, listElement, countElement, emptyMessage) {
+    if (countElement) {
+        countElement.textContent = String(eventsInGroup.length);
+    }
+
+    listElement.innerHTML = "";
+
+    if (!eventsInGroup.length) {
+        listElement.innerHTML = `<p class="agenda-category-empty">${escapeHTML(emptyMessage)}</p>`;
         return;
     }
 
-    elements.eventList.classList.remove("empty-state");
-    filteredEvents.forEach((eventItem) => {
-        const client = findClient(eventItem.clientId);
-        const item = document.createElement("article");
-        item.className = "compact-item event-item";
-        item.innerHTML = `
-            <div>
-                <strong>${escapeHTML(eventItem.type)}</strong>
-                <span>${formatDate(eventItem.date)} às ${escapeHTML(eventItem.time)} · ${client ? escapeHTML(client.name) : "Sem cliente"}</span>
-                ${eventItem.notes ? `<small>${escapeHTML(eventItem.notes)}</small>` : ""}
-            </div>
-            <div class="event-actions">
-                <span class="status-pill">${escapeHTML(eventItem.alert)}</span>
-                <button class="action-button complete" type="button" data-action="complete-event" data-id="${eventItem.id}">✓ CONCLUÍDO</button>
-                <button class="action-button" type="button" data-action="edit-event" data-id="${eventItem.id}">Editar</button>
-                <button class="action-button danger" type="button" data-action="delete-event" data-id="${eventItem.id}">Excluir</button>
-            </div>
-        `;
-        elements.eventList.appendChild(item);
+    eventsInGroup.forEach((eventItem) => {
+        listElement.appendChild(
+            appState.eventViewMode === "cards" ? createEventCard(eventItem) : createEventListItem(eventItem)
+        );
     });
+}
+
+
+function createEventListItem(eventItem) {
+    const client = findClient(eventItem.clientId);
+    const item = document.createElement("article");
+    item.className = "compact-item event-item";
+    item.innerHTML = `
+        <div>
+            <strong>${escapeHTML(eventItem.type)}</strong>
+            <span>${formatDate(eventItem.date)} às ${escapeHTML(eventItem.time)}</span>
+            <span>Cliente: ${client ? escapeHTML(client.name) : "Sem cliente vinculado"}</span>
+            ${eventItem.notes ? `<small>Obs: ${escapeHTML(eventItem.notes)}</small>` : ""}
+        </div>
+        <div class="event-actions">
+            <span class="status-pill">${escapeHTML(eventItem.alert)}</span>
+            <button class="action-button complete" type="button" data-action="complete-event" data-id="${eventItem.id}">✓ CONCLUÍDO</button>
+            <button class="action-button" type="button" data-action="edit-event" data-id="${eventItem.id}">Editar</button>
+            <button class="action-button danger" type="button" data-action="delete-event" data-id="${eventItem.id}">Excluir</button>
+        </div>
+    `;
+    return item;
+}
+
+
+function createEventCard(eventItem) {
+    const client = findClient(eventItem.clientId);
+    const card = document.createElement("article");
+    card.className = "agenda-event-card";
+    card.innerHTML = `
+        <strong>${escapeHTML(eventItem.type)}</strong>
+        <span class="agenda-event-client">Cliente: ${client ? escapeHTML(client.name) : "Sem cliente vinculado"}</span>
+        ${eventItem.notes ? `<span class="agenda-event-notes">${escapeHTML(eventItem.notes)}</span>` : ""}
+        <div class="agenda-event-card-meta">
+            <span class="status-pill">${escapeHTML(eventItem.alert)}</span>
+            <span class="agenda-event-card-date">${formatDate(eventItem.date)} às ${escapeHTML(eventItem.time)}</span>
+        </div>
+        <div class="agenda-event-card-actions">
+            <button class="action-button complete" type="button" data-action="complete-event" data-id="${eventItem.id}">✓ Concluído</button>
+            <button class="action-button" type="button" data-action="edit-event" data-id="${eventItem.id}">Editar</button>
+            <button class="action-button danger" type="button" data-action="delete-event" data-id="${eventItem.id}">Excluir</button>
+        </div>
+    `;
+    return card;
+}
+
+
+export function setEventViewMode(mode) {
+    appState.eventViewMode = mode === "cards" ? "cards" : "list";
+
+    if (elements.eventViewList) {
+        elements.eventViewList.classList.toggle("active", appState.eventViewMode === "list");
+    }
+    if (elements.eventViewCards) {
+        elements.eventViewCards.classList.toggle("active", appState.eventViewMode === "cards");
+    }
+
+    renderEvents();
 }
 
 
@@ -131,7 +223,7 @@ export async function completeEvent(eventId) {
     ));
 
     if (appState.editingEventId === eventId) {
-        resetEventForm();
+        closeEventFormModal();
     }
 
     await saveStorage(STORAGE_KEYS.events, appState.events);
@@ -156,6 +248,7 @@ export function fillEventForm(eventId) {
     elements.saveEventButton.textContent = "Alterar evento";
     const titleEl = document.getElementById("agendaFormTitle");
     if (titleEl) titleEl.textContent = "Editar evento";
+    elements.eventFormOverlay.classList.remove("hidden");
     elements.eventType.focus();
 }
 
@@ -170,7 +263,7 @@ export async function deleteEvent(eventId) {
 
     appState.events = appState.events.filter((item) => item.id !== eventId);
     if (appState.editingEventId === eventId) {
-        resetEventForm();
+        closeEventFormModal();
     }
     await saveStorage(STORAGE_KEYS.events, appState.events);
     renderAll();

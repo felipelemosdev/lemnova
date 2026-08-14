@@ -15,6 +15,7 @@ export const appState = {
     editingClientId: null,
     clientViewMode: "cards",
     editingEventId: null,
+    eventViewMode: "list",
     pendingDeleteClientId: null,
     pendingDeleteFinanceId: null,
     pendingDeleteInstallmentId: null,

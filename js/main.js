@@ -75,6 +75,10 @@ import {
     resetEventForm,
     handleEventListClick,
     renderEvents,
+    setEventViewMode,
+    openEventFormModal,
+    closeEventFormModal,
+    handleEventFormOverlayClick,
     printCompletedEventsReport
 } from "./agenda.js";
 
@@ -237,11 +241,30 @@ function bindEvents() {
         resetEventForm();
         setActiveView("agenda");
         elements.sidebar.classList.remove("open");
+        openEventFormModal();
     });
     elements.eventForm.addEventListener("submit", handleEventSubmit);
     elements.cancelEventEdit.addEventListener("click", resetEventForm);
+    if (elements.openEventFormButton) {
+        elements.openEventFormButton.addEventListener("click", () => {
+            resetEventForm();
+            openEventFormModal();
+        });
+    }
+    if (elements.closeEventFormButton) {
+        elements.closeEventFormButton.addEventListener("click", closeEventFormModal);
+    }
+    if (elements.eventFormOverlay) {
+        elements.eventFormOverlay.addEventListener("click", handleEventFormOverlayClick);
+    }
     elements.eventSearch.addEventListener("input", renderEvents);
-    elements.eventList.addEventListener("click", handleEventListClick);
+    elements.eventBoard.addEventListener("click", handleEventListClick);
+    if (elements.eventViewList) {
+        elements.eventViewList.addEventListener("click", () => setEventViewMode("list"));
+    }
+    if (elements.eventViewCards) {
+        elements.eventViewCards.addEventListener("click", () => setEventViewMode("cards"));
+    }
     if (elements.printCompletedEventsButton) {
         elements.printCompletedEventsButton.addEventListener("click", printCompletedEventsReport);
     }

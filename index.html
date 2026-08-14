@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/clients.css">
     <link rel="stylesheet" href="css/documents.css">
+    <link rel="stylesheet" href="css/agenda.css">
     <link rel="stylesheet" href="css/tasks.css">
     <link rel="stylesheet" href="css/kits.css">
     <link rel="stylesheet" href="css/chat-messages.css">
@@ -47,7 +48,7 @@
             loop
             playsinline
             aria-hidden="true"
->           <source src="assets/movies/Justitia1.mp4" type="video/mp4">
+>           <source src="assets/movies/Justitia3.mp4" type="video/mp4">
                 </video>
 
             <h1 id="loginTitle" class="sr-only">Lemnova - CRM Jurídico - Acesse sua área</h1>
@@ -1050,82 +1051,52 @@
 
                 <!-- Seção Agenda (CRUD completo) -->
                 <section id="agendaSection" class="content-section">
-                    <div class="workspace-grid">
-                        <section class="workspace-panel">
-                            <div class="section-heading">
-                                <div>
-                                    <p class="eyebrow">Agenda</p>
-                                    <h3 id="agendaFormTitle">Novo evento</h3>
-                                </div>
+                    <section class="workspace-panel">
+                        <div class="section-heading">
+                            <div>
+                                <p class="eyebrow">Agenda</p>
+                                <h3>Agenda cadastrada</h3>
                             </div>
-
-                            <form id="eventForm" class="form-grid">
-                                <label class="field">
-                                    <span>Tipo de evento</span>
-                                    <select id="eventType" required>
-                                        <option value="Avaliação social">Avaliação social</option>
-                                        <option value="Perícia médica">Perícia médica</option>
-                                        <option value="Perícia judicial">Perícia judicial</option>
-                                        <option value="Reunião">Reunião</option>
-                                        <option value="Agendamento">Agendamento</option>
-                                        <option value="Outros">Outros</option>
-                                    </select>
-                                </label>
-
-                                <label class="field">
-                                    <span>Data</span>
-                                    <input id="eventDate" type="date" required>
-                                </label>
-
-                                <label class="field">
-                                    <span>Horário</span>
-                                    <input id="eventTime" type="time" required>
-                                </label>
-
-                                <label class="field">
-                                    <span>Cliente</span>
-                                    <select id="eventClient">
-                                        <option value="">Sem cliente vinculado</option>
-                                    </select>
-                                </label>
-
-                                <label class="field">
-                                    <span>Alerta</span>
-                                    <select id="eventAlert" required>
-                                        <option value="No horário">No horário</option>
-                                        <option value="1 dia antes">1 dia antes</option>
-                                        <option value="3 dias antes">3 dias antes</option>
-                                        <option value="7 dias antes">7 dias antes</option>
-                                    </select>
-                                </label>
-
-                                <label class="field full-width">
-                                    <span>Obs. curta</span>
-                                    <input id="eventNotes" type="text" maxlength="90" placeholder="Resumo curto para aparecer na agenda">
-                                </label>
-
-                                <div class="form-actions full-width">
-                                    <button id="cancelEventEdit" class="btn btn-ghost hidden" type="button">Cancelar edição</button>
-                                    <button id="saveEventButton" class="btn btn-primary" type="submit">Salvar evento</button>
-                                </div>
-                            </form>
-                        </section>
-
-                        <section class="workspace-panel">
-                            <div class="section-heading">
-                                <div>
-                                    <p class="eyebrow">Eventos</p>
-                                    <h3>Agenda cadastrada</h3>
+                            <div class="toolbar-row">
+                                <button id="openEventFormButton" class="btn btn-primary" type="button">+ Novo evento</button>
+                                <div class="view-toggle" role="group" aria-label="Modo de visualização">
+                                    <button id="eventViewList" class="btn-ghost view-toggle-button active" type="button" data-view-mode="list">☰ Lista</button>
+                                    <button id="eventViewCards" class="btn-ghost view-toggle-button" type="button" data-view-mode="cards">▦ Cards</button>
                                 </div>
                                 <button id="printCompletedEventsButton" class="btn btn-ghost btn-print" type="button">🖨 Relatório de concluídos</button>
                             </div>
-                            <label class="search-field">
-                                <span class="sr-only">Pesquisar eventos</span>
-                                <input id="eventSearch" type="search" placeholder="Pesquisar por data, cliente ou tipo">
-                            </label>
-                            <div id="eventList" class="compact-list empty-state">Nenhum evento cadastrado.</div>
-                        </section>
-                    </div>
+                        </div>
+                        <label class="search-field">
+                            <span class="sr-only">Pesquisar eventos</span>
+                            <input id="eventSearch" type="search" placeholder="Pesquisar por data, cliente ou tipo">
+                        </label>
+
+                        <div id="eventBoard" class="agenda-board">
+                            <div class="agenda-category agenda-category-overdue">
+                                <div class="agenda-category-header">
+                                    <span>Atrasados</span>
+                                    <span id="eventCountOverdue" class="agenda-category-count">0</span>
+                                </div>
+                                <div id="eventListOverdue" class="agenda-category-body"></div>
+                            </div>
+
+                            <div class="agenda-category agenda-category-today">
+                                <div class="agenda-category-header">
+                                    <span>Hoje</span>
+                                    <span id="eventCountToday" class="agenda-category-count">0</span>
+                                </div>
+                                <div id="eventListToday" class="agenda-category-body"></div>
+                            </div>
+
+                            <div class="agenda-category agenda-category-month">
+                                <div class="agenda-category-header">
+                                    <span>Restante do mês</span>
+                                    <span id="eventCountMonth" class="agenda-category-count">0</span>
+                                </div>
+                                <div id="eventListMonth" class="agenda-category-body"></div>
+                            </div>
+                        </div>
+                    </section>
                 </section>
 
                 <section id="tasksSection" class="content-section">
@@ -1422,6 +1393,70 @@
                     <button id="installmentModalCancelButton" class="btn btn-ghost" type="button">Cancelar</button>
                     <button id="installmentModalSaveButton" class="btn btn-primary" type="button">Salvar</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- Modal de novo/editar evento da Agenda -->
+        <div id="eventFormOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="agendaFormTitle">
+            <div class="modal-panel event-form-modal">
+                <div class="event-form-header">
+                    <div>
+                        <p class="eyebrow">Agenda</p>
+                        <h3 id="agendaFormTitle">Novo evento</h3>
+                    </div>
+                    <button id="closeEventFormButton" class="modal-close" type="button" aria-label="Fechar">×</button>
+                </div>
+
+                <form id="eventForm" class="form-grid">
+                    <label class="field">
+                        <span>Tipo de evento</span>
+                        <select id="eventType" required>
+                            <option value="Avaliação social">Avaliação social</option>
+                            <option value="Perícia médica">Perícia médica</option>
+                            <option value="Perícia judicial">Perícia judicial</option>
+                            <option value="Reunião">Reunião</option>
+                            <option value="Agendamento">Agendamento</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        <span>Data</span>
+                        <input id="eventDate" type="date" required>
+                    </label>
+
+                    <label class="field">
+                        <span>Horário</span>
+                        <input id="eventTime" type="time" required>
+                    </label>
+
+                    <label class="field">
+                        <span>Cliente</span>
+                        <select id="eventClient">
+                            <option value="">Sem cliente vinculado</option>
+                        </select>
+                    </label>
+
+                    <label class="field">
+                        <span>Alerta</span>
+                        <select id="eventAlert" required>
+                            <option value="No horário">No horário</option>
+                            <option value="1 dia antes">1 dia antes</option>
+                            <option value="3 dias antes">3 dias antes</option>
+                            <option value="7 dias antes">7 dias antes</option>
+                        </select>
+                    </label>
+
+                    <label class="field full-width">
+                        <span>Obs. curta</span>
+                        <input id="eventNotes" type="text" maxlength="90" placeholder="Resumo curto para aparecer na agenda">
+                    </label>
+
+                    <div class="form-actions full-width">
+                        <button id="cancelEventEdit" class="btn btn-ghost hidden" type="button">Cancelar edição</button>
+                        <button id="saveEventButton" class="btn btn-primary" type="submit">Salvar evento</button>
+                    </div>
+                </form>
             </div>
         </div>
 
