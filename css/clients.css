@@ -202,3 +202,57 @@
 .client-row-detail .client-expanded {
     padding: 14px;
 }
+
+
+/* Aba/bloco de Histórico dentro do card expandido do cliente */
+.client-history-block {
+    max-height: none;
+}
+
+.client-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 340px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.client-history-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--color-border);
+}
+
+.client-history-item:last-child {
+    border-bottom: none;
+}
+
+.client-history-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--color-navy);
+}
+
+.client-history-item strong {
+    display: block;
+    font-size: 13px;
+    color: var(--color-text);
+}
+
+.client-history-item p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--color-muted);
+}
+
+.client-history-meta {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--color-muted);
+}

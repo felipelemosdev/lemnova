@@ -12,6 +12,7 @@ import {
 } from "./utils.js";
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
 import { buildPrintDocument } from "./print.js";
+import { logHistory } from "./history.js";
 import { renderAll } from "./main.js";
 import { syncInstallmentFromFinanceEntry } from "./installments.js";
 
@@ -73,6 +74,11 @@ export async function handleFinanceSubmit(event) {
         ));
 
         await saveStorage(STORAGE_KEYS.finance, appState.finance);
+        await logHistory(updatedEntry.clientId, {
+            type: "finance",
+            title: "Lançamento financeiro atualizado",
+            description: updatedEntry.description || `${updatedEntry.type} de ${formatCurrency(updatedEntry.amount)}.`
+        });
         // Se este lançamento é o espelho de uma parcela de contrato, mantém a aba Contratos
         // sincronizada quando a edição muda a situação (recebido/pago) do lançamento.
         await syncInstallmentFromFinanceEntry(appState.editingFinanceId, updatedEntry.status === "Recebido" || updatedEntry.status === "Pago");
@@ -125,6 +131,11 @@ export async function handleFinanceSubmit(event) {
     appState.finance = [...newEntries, ...appState.finance];
 
     await saveStorage(STORAGE_KEYS.finance, appState.finance);
+    await logHistory(baseEntry.clientId, {
+        type: "finance",
+        title: isInstallmentSeries ? "Lançamentos financeiros criados" : "Lançamento financeiro criado",
+        description: baseDescription || `${flow} de ${formatCurrency(baseEntry.amount)}${isInstallmentSeries ? ` em ${installmentsCount}x` : ""}.`
+    });
     elements.financeForm.reset();
     elements.financeType.value = "Entrada";
     if (elements.financeContractType) {

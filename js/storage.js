@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
     clientDocuments: "juresone.clientDocuments",
     clientAttachments: "juresone.clientAttachments",
     contractPdfTemplates: "juresone.contractPdfTemplates",
+    history: "juresone.history",
     initialized: "juresone.initialized"
 };
 
@@ -31,9 +32,12 @@ export const STORAGE_KEYS = {
 // ativado. O bloco "upgradeneeded" cria apenas as stores que ainda não existirem, então
 // bancos já abertos em versões anteriores são atualizados automaticamente sem perda de
 // dados.
+// versão 5: adiciona a store de histórico (history) — o log de atividades por cliente
+// (quem criou/editou cadastro, tarefas, compromissos, financeiro, contratos etc.), usado
+// pela aba "Histórico" no card expandido do cliente.
 const DATABASE_CONFIG = {
     name: "juresone.database",
-    version: 4,
+    version: 5,
     stores: {
         [STORAGE_KEYS.clients]: "clients",
         [STORAGE_KEYS.documents]: "documents",
@@ -46,6 +50,7 @@ const DATABASE_CONFIG = {
         [STORAGE_KEYS.clientDocuments]: "clientDocuments",
         [STORAGE_KEYS.clientAttachments]: "clientAttachments",
         [STORAGE_KEYS.contractPdfTemplates]: "contractPdfTemplates",
+        [STORAGE_KEYS.history]: "history",
     },
     metaStore: "meta",
     legacyMigratedKey: "legacyMigrated"

@@ -7,11 +7,13 @@ import { elements } from "./dom.js";
 import { createId, todayISO, formatDate, escapeHTML } from "./utils.js";
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
 import { buildPrintDocument } from "./print.js";
+import { logHistory } from "./history.js";
 import { renderAll } from "./main.js";
 
 export async function handleEventSubmit(event) {
     event.preventDefault();
 
+    const isEditing = Boolean(appState.editingEventId);
     const payload = {
         type: elements.eventType.value,
         date: elements.eventDate.value,
@@ -37,6 +39,11 @@ export async function handleEventSubmit(event) {
     }
 
     await saveStorage(STORAGE_KEYS.events, appState.events);
+    await logHistory(payload.clientId, {
+        type: "event",
+        title: isEditing ? "Compromisso atualizado" : "Compromisso agendado",
+        description: payload.notes || (payload.date ? `Compromisso em ${formatDate(payload.date)}.` : "")
+    });
     resetEventForm();
     closeEventFormModal();
     renderAll();

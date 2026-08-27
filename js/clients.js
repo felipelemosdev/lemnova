@@ -25,6 +25,7 @@ import { openDocumentPreview } from "./documents.js";
 import { confirmFinanceDelete } from "./finance.js";
 import { openContractModal } from "./contract.js";
 import { maybeGenerateInstallmentsOnActivation, confirmInstallmentDelete, confirmRpvClear } from "./installments.js";
+import { logHistory, getClientHistory } from "./history.js";
 import { renderAll } from "./main.js";
 
 export async function handleClientSubmit(event) {
@@ -140,6 +141,10 @@ export async function handleClientSubmit(event) {
         alert("Não foi possível salvar a foto no navegador. Tente uma imagem menor.");
         return;
     }
+
+    await logHistory(savedClientId, appState.editingClientId
+        ? { type: "client", title: "Cadastro atualizado", description: `Cadastro de "${payload.name}" atualizado.` }
+        : { type: "client", title: "Cadastro criado", description: `Cliente "${payload.name}" cadastrado.` });
 
     await maybeGenerateInstallmentsOnActivation(findClient(savedClientId), previousStatus);
 
@@ -670,6 +675,43 @@ function buildClientExpandedContent(client) {
             </div>
             <div class="client-document-list">
                 ${clientDocuments.length ? clientDocuments.map(createClientDocumentItem).join("") : '<span class="empty-state">Nenhum processo judicial cadastrado para este cliente.</span>'}
+            </div>
+        </div>
+
+        ${buildClientHistoryBlock(client)}
+    `;
+}
+
+
+function buildClientHistoryBlock(client) {
+    const history = getClientHistory(client.id);
+
+    return `
+        <div class="client-documents-block client-history-block">
+            <div>
+                <strong>Histórico</strong>
+                <span>${history.length ? `${history.length} atividade(s) registrada(s)` : "Nenhuma atividade registrada ainda"}</span>
+            </div>
+            <div class="client-history-list">
+                ${history.length ? history.map(createClientHistoryItem).join("") : '<span class="empty-state">As próximas alterações neste cliente vão aparecer aqui.</span>'}
+            </div>
+        </div>
+    `;
+}
+
+
+function createClientHistoryItem(item) {
+    const when = new Date(item.createdAt).toLocaleString("pt-BR", {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+    });
+
+    return `
+        <div class="client-history-item">
+            <span class="client-history-dot" aria-hidden="true"></span>
+            <div>
+                <strong>${escapeHTML(item.title)}</strong>
+                ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ""}
+                <span class="client-history-meta">${escapeHTML(item.actor)} · ${when}</span>
             </div>
         </div>
     `;

@@ -8,19 +8,23 @@ import { createId, todayISO, formatDate, escapeHTML, fileToDataURL, getInitials 
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
 import { buildPrintDocument } from "./print.js";
 import { renderDashboardTasks } from "./dashboard.js";
+import { logHistory } from "./history.js";
 import { renderAll } from "./main.js";
 
 export async function handleTaskSubmit(event) {
     event.preventDefault();
 
+    const taskTitle = elements.taskTitle.value.trim();
+    const taskClientId = elements.taskClient.value;
+
     appState.tasks.unshift({
         id: createId(),
-        title: elements.taskTitle.value.trim(),
+        title: taskTitle,
         from: elements.taskFrom.value.trim(),
         responsible: elements.taskResponsible.value.trim(),
         priority: elements.taskPriority.value,
         dueDate: elements.taskDueDate.value,
-        clientId: elements.taskClient.value,
+        clientId: taskClientId,
         alert: elements.taskAlert.value,
         description: elements.taskDescription.value.trim(),
         done: false,
@@ -30,6 +34,11 @@ export async function handleTaskSubmit(event) {
     });
 
     await saveStorage(STORAGE_KEYS.tasks, appState.tasks);
+    await logHistory(taskClientId, {
+        type: "task",
+        title: "Tarefa criada",
+        description: taskTitle ? `Tarefa "${taskTitle}" criada.` : "Nova tarefa criada."
+    });
     elements.taskForm.reset();
     elements.taskAlert.value = "no_dia";
     renderAll();

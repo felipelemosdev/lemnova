@@ -7,6 +7,7 @@ import { appState, findClient } from "./state.js";
 import { elements, closeConfirmModal } from "./dom.js";
 import { createId, getExtension, isAllowedDocument, fileToDataURL, getDocumentLabel, formatFileSize, escapeHTML } from "./utils.js";
 import { STORAGE_KEYS, saveStorage } from "./storage.js";
+import { logHistory } from "./history.js";
 import { renderAll } from "./main.js";
 
 export async function handleDocumentSubmit(event) {
@@ -51,6 +52,12 @@ export async function handleDocumentSubmit(event) {
         alert("Não foi possível salvar o arquivo no navegador. Tente um PDF ou imagem menor.");
         return;
     }
+
+    await logHistory(documentItem.clientId, {
+        type: "document",
+        title: "Processo vinculado",
+        description: `Processo "${documentItem.title}" (${documentItem.fileName}) vinculado.`
+    });
 
     elements.documentForm.reset();
     renderAll();

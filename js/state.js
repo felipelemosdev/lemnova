@@ -12,6 +12,7 @@ export const appState = {
     events: [],
     installments: [],
     contractPdfTemplates: [],
+    history: [],
     editingClientId: null,
     clientViewMode: "cards",
     editingEventId: null,
@@ -45,6 +46,7 @@ export async function persistAll() {
         saveStorage(STORAGE_KEYS.events, appState.events),
         saveStorage(STORAGE_KEYS.tasks, appState.tasks),
         saveStorage(STORAGE_KEYS.installments, appState.installments),
-        saveStorage(STORAGE_KEYS.contractPdfTemplates, appState.contractPdfTemplates)
+        saveStorage(STORAGE_KEYS.contractPdfTemplates, appState.contractPdfTemplates),
+        saveStorage(STORAGE_KEYS.history, appState.history)
     ]);
 }

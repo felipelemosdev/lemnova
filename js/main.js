@@ -396,6 +396,7 @@ async function loadState() {
     appState.events = await readStorage(STORAGE_KEYS.events, []);
     appState.tasks = await readStorage(STORAGE_KEYS.tasks, []);
     appState.installments = await readStorage(STORAGE_KEYS.installments, []);
+    appState.history = await readStorage(STORAGE_KEYS.history, []);
 }
 
 
